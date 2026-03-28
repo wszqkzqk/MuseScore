@@ -57,7 +57,13 @@ static bool setThreadPriority(std::thread& thread, ThreadPriority priority)
         break;
     }
 
-    if (!SetThreadPriority(thread.native_handle(), winPriority)) {
+#if defined(__MINGW32__)
+    HANDLE nativeHandle = reinterpret_cast<HANDLE>(thread.native_handle());
+#else
+    HANDLE nativeHandle = thread.native_handle();
+#endif
+
+    if (!SetThreadPriority(nativeHandle, winPriority)) {
         return false;
     }
 #else
